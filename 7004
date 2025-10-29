@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Delivery System</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .glass {
+      max-width: 380px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container glass fade-in">
+    <h2 class="slide-down">🔐 Login</h2>
+    <form id="loginForm" class="slide-up">
+      <input type="text" id="username" placeholder="Email or Username" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    <div id="popup" class="popup hidden"></div>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      // في حال الموظف
+      if (username === "cach" && password === "1234") {
+        showPopup("👨‍💼 Welcome staff!");
+        setTimeout(() => { window.location.href = "staff.html"; }, 1000);
+        return;
+      }
+
+      // في حال الزبون
+      if (username.includes("@") && password.length >= 3) {
+        showPopup("🚚 Welcome customer!");
+        setTimeout(() => { window.location.href = "order.html"; }, 1000);
+        return;
+      }
+
+      // في حال خطأ
+      showPopup("❌ Invalid credentials!");
+    });
+
+    function showPopup(message) {
+      const popup = document.getElementById("popup");
+      popup.textContent = message;
+      popup.classList.remove("hidden");
+      setTimeout(() => { popup.classList.add("hidden"); }, 2000);
+    }
+  </script>
+</body>
+</html>

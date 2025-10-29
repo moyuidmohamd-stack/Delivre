@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Orders</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 50, 50, 0.8);
+      padding: 8px 14px;
+      border-radius: 8px;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .logout-btn:hover {
+      background: rgba(200, 0, 0, 0.9);
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+<button class="logout-btn" onclick="logout()">🚪 Logout</button>
+
+<div class="container glass fade-in">
+  <h2 class="slide-down">📦 Delivery Orders</h2>
+  <div id="ordersList" class="fade-up"></div>
+  <div id="popup" class="popup hidden"></div>
+</div>
+
+<script>
+function loadOrders() {
+  const ordersList = document.getElementById("ordersList");
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  if (orders.length === 0) {
+    ordersList.innerHTML = "<p>No orders yet.</p>";
+    return;
+  }
+
+  ordersList.innerHTML = "";
+  orders.forEach((order, index) => {
+    const div = document.createElement("div");
+    div.classList.add("order-card", "slide-up");
+    div.innerHTML = `
+      <h3>Order #${index + 1}</h3>
+      <p><strong>Name:</strong> ${order.name}</p>
+      <p><strong>Address:</strong> ${order.address}</p>
+      <p><strong>Product:</strong> ${order.product}</p>
+      <p><strong>Quantity:</strong> ${order.quantity}</p>
+      <p><small>${order.time}</small></p>
+      <p><strong>Status:</strong> ${order.confirmed ? '✅ Confirmed' : '❌ Pending'}</p>
+      <button onclick="confirmOrder(${index})">Confirm</button>
+      <button onclick="editOrder(${index})">Edit</button>
+      <button onclick="deleteOrder(${index})">Delete</button>
+    `;
+    ordersList.appendChild(div);
+  });
+}
+
+function showPopup(message) {
+  const popup = document.getElementById('popup');
+  popup.textContent = message;
+  popup.classList.remove('hidden');
+  setTimeout(() => { popup.classList.add('hidden'); }, 2000);
+}
+
+function confirmOrder(index) {
+  const orders = JSON.parse(localStorage.getItem("orders"));
+  orders[index].confirmed = true;
+  localStorage.setItem("orders", JSON.stringify(orders));
+  showPopup('✅ Order confirmed');
+  loadOrders();
+}
+
+function deleteOrder(index) {
+  let orders = JSON.parse(localStorage.getItem("orders"));
+  orders.splice(index, 1);
+  localStorage.setItem("orders", JSON.stringify(orders));
+  showPopup('🗑️ Order deleted');
+  loadOrders();
+}
+
+function editOrder(index) {
+  let orders = JSON.parse(localStorage.getItem("orders"));
+  const order = orders[index];
+  const name = prompt('Edit Name:', order.name);
+  const address = prompt('Edit Address:', order.address);
+  const product = prompt('Edit Product:', order.product);
+  const quantity = prompt('Edit Quantity:', order.quantity);
+
+  if(name && address && product && quantity) {
+    orders[index] = { ...order, name, address, product, quantity };
+    localStorage.setItem("orders", JSON.stringify(orders));
+    showPopup('✏️ Order edited');
+    loadOrders();
+  }
+}
+
+function logout() {
+  showPopup("👋 Logging out...");
+  setTimeout(() => { window.location.href = "login.html"; }, 1200);
+}
+
+window.onload = loadOrders;
+</script>
+
+</body>
+</html>
